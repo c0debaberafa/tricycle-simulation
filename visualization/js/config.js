@@ -30,9 +30,11 @@ export const API_ENDPOINTS = {
 
 // Default simulation parameters
 export const DEFAULT_SIMULATION = {
-    id: "15-2-100-yoagjowaldrl",
-    trikes: 15,
-    passengers: 100
+
+    id: "1-1-40-fijdzfuddyqj",
+    trikes: 1,
+    passengers: 40 
+
 };
 
 // Utility functions

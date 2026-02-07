@@ -21,7 +21,8 @@ from util import NoRoute, get_euclidean_distance, find_path_between_points_in_os
 from scenarios.util import (
     gen_random_valid_point, 
     gen_random_bnf_roam_path_with_points,
-    get_valid_points
+    get_valid_points,
+    passenger_spawn_major_only,
 )
 
 # TODO: use a logger to make outputting more clean
@@ -237,7 +238,11 @@ class Simulator:
             config.TOP_LEFT_Y
         )
 
-        hotspots: list[entities.Point] = [gen_random_valid_point() for _ in range(self.hotspots)]
+        # Use fixed hotspot coordinates for roaming trike starts when provided; otherwise random
+        if self.useFixedHotspots and fixedHotspots:
+            hotspots = validFixedHotspots
+        else:
+            hotspots = [gen_random_valid_point() for _ in range(self.hotspots)]
 
         # Generate terminals
         terminals: list[entities.Terminal] = []
@@ -353,7 +358,7 @@ class Simulator:
                 # passenger_source = random.choice(hotspots)
                 while True:
                     try:
-                        passenger_source = gen_random_valid_point()
+                        passenger_source = passenger_spawn_major_only()
                         if self.useFixedHotspots:
                             passenger_dest = random.choice(validFixedHotspots)
                         else:
@@ -435,7 +440,7 @@ class Simulator:
                     continue
                 # Only roaming tricycles should look for passengers on the road
                 if trike.isRoaming or trike.status == TricycleStatus.SERVING:
-                    p = trike.enqueueNearbyPassenger(cur_time[0])
+                    p = trike.enqueueNearbyPsgrBetter(cur_time[0])
                     if p:
                         # print(f"----Detected passenger {p.id} for {trike.id}", flush=True)
                         pass

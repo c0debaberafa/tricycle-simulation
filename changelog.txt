@@ -177,3 +177,62 @@ CHANGELOG
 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
 
 
+-------------------------------------------------------------------------------------------
+1/29/2026
+
+New functions:
+- util/__init__.py: is_en_route function - determines if point 3 is "en route" from point 1 to point 2
+- entities.py: enqueueNearbyPsgrBetter   - better enqueue method that utilizes is_en_route
+
+Visualization changes:
+
+event_processor.js
+- Line 49, 65-80: Create marker for passenger destination upon enqueue
+- Line 93-102: Manage marker for passenger destination
+- Line 171-194: Commented out because no need for terminals
+- Line 308-328: Commented out because no need for path handler (for now) (?)
+- Line 470-472: Added removal of destination lines
+- Line 522-530: Added removal of destination marker
+- Line 568-581: Create destination line between passenger and its destination
+
+managers.js
+- Line 115-126: Added more types of markers
+- Line 259-349: Destination line management
+- Line 814, 829-830: Added destination line color
+
+map.js
+- Line 166: processEvent now includes dest
+
+2/1/2026
+
+Fixes by Cursor:
+
+1. managers.js – StateManager
+- Line 19 - Added a passengers Map to hold full passenger objects.
+- Line 36-44 Added getPassenger(passengerId) that returns the stored passenger or null, setPassengers(passengerList) to fill that map.
+- Line 62 - reset() now clears passengers as well.
+
+tldr: makes passenger management easier
+
+2. event_processor.js
+- Line 45 - In INITIALIZE_SIMULATION, call this.stateManager.setPassengers(passengers) so passenger data is stored when the simulation is initialized.
+- Line 542-590 - In the ENQUEUE destination-marker block:
+Use getPassenger(event.data) and guard when there is no passenger or no valid dest (log and break instead of throwing).
+Only use passenger.dest after confirming passenger and coords_d are valid.
+When creating the destination line, use a local variable destMarkerForLine and only call createDestinationLine when both passengerMarker and destMarkerForLine exist, so getLatLng() is never called on a missing marker
+
+So line 42 means: “For each passenger in the list, store that whole passenger object in this.passengers under its id, so we can look it up by id later (e.g. in ENQUEUE with getPassenger(event.data)).”
+
+2/7/2026
+
+1. util.py
+- Added the passenger_spawn_major_only() function 
+
+2. config.py
+- Removed the duplicate coordinates
+
+3. real.py
+- Changed passenger source to the passenger_spawn_major_only() function
+
+4. main.py
+- changed passengers from 80 to 15
